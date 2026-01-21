@@ -162,6 +162,86 @@ async def get_subscribers_count():
     return {"count": count}
 
 
+# ============================================
+# PDF Kit Endpoints
+# ============================================
+
+class PDFInfo(BaseModel):
+    id: int
+    filename: str
+    title_it: str
+    title_en: str
+    mission: int
+    download_url: str
+
+PDF_CATALOG = [
+    {"id": 1, "filename": "01_mappa_sistema_solare.pdf", "title_it": "Mappa del Sistema Solare", "title_en": "Solar System Map", "mission": 1},
+    {"id": 2, "filename": "02_quiz_pianeti.pdf", "title_it": "Quiz sui Pianeti", "title_en": "Planet Quiz", "mission": 1},
+    {"id": 3, "filename": "03_razzo_di_carta.pdf", "title_it": "Costruisci il Tuo Razzo", "title_en": "Build Your Rocket", "mission": 1},
+    {"id": 4, "filename": "04_tuta_spaziale.pdf", "title_it": "Disegna la Tua Tuta Spaziale", "title_en": "Design Your Space Suit", "mission": 2},
+    {"id": 5, "filename": "05_menu_spaziale.pdf", "title_it": "Menu Spaziale", "title_en": "Space Menu", "mission": 2},
+    {"id": 6, "filename": "06_labirinto_spaziale.pdf", "title_it": "Labirinto della Stazione Spaziale", "title_en": "Space Station Maze", "mission": 2},
+    {"id": 7, "filename": "07_fasi_lunari.pdf", "title_it": "Le Fasi della Luna", "title_en": "Moon Phases", "mission": 3},
+    {"id": 8, "filename": "08_diario_di_bordo.pdf", "title_it": "Diario di Bordo", "title_en": "Mission Logbook", "mission": 3},
+    {"id": 9, "filename": "09_conto_alla_rovescia.pdf", "title_it": "Calcola il Conto alla Rovescia", "title_en": "Calculate the Countdown", "mission": 3},
+    {"id": 10, "filename": "10_certificato_astronauta.pdf", "title_it": "Certificato di Astronauta", "title_en": "Astronaut Certificate", "mission": 3},
+]
+
+@api_router.get("/pdfs", response_model=List[PDFInfo])
+async def get_pdf_list():
+    """
+    Get list of all available PDFs in the kit.
+    """
+    result = []
+    for pdf in PDF_CATALOG:
+        result.append(PDFInfo(
+            id=pdf["id"],
+            filename=pdf["filename"],
+            title_it=pdf["title_it"],
+            title_en=pdf["title_en"],
+            mission=pdf["mission"],
+            download_url=f"/api/pdfs/download/{pdf['filename']}"
+        ))
+    return result
+
+@api_router.get("/pdfs/download/{filename}")
+async def download_pdf(filename: str):
+    """
+    Download a specific PDF file.
+    """
+    # Validate filename is in catalog
+    valid_filenames = [pdf["filename"] for pdf in PDF_CATALOG]
+    if filename not in valid_filenames:
+        raise HTTPException(status_code=404, detail="PDF not found")
+    
+    file_path = PDF_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="PDF file not found on server")
+    
+    return FileResponse(
+        path=str(file_path),
+        filename=filename,
+        media_type="application/pdf"
+    )
+
+@api_router.get("/pdfs/download-all")
+async def get_download_all_info():
+    """
+    Get information about downloading all PDFs.
+    """
+    return {
+        "total_pdfs": len(PDF_CATALOG),
+        "missions": 3,
+        "pdfs": [
+            {
+                "mission": m,
+                "files": [pdf for pdf in PDF_CATALOG if pdf["mission"] == m]
+            }
+            for m in [1, 2, 3]
+        ]
+    }
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
