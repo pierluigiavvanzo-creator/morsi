@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "./context/LanguageContext";
 import { Toaster } from "./components/ui/sonner";
 import LandingPage from "./pages/LandingPage";
+import DownloadPage from "./pages/DownloadPage";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/success" element={<LandingPage />} />
+            <Route path="/download" element={<DownloadPage />} />
           </Routes>
         </BrowserRouter>
         <Toaster position="top-center" richColors />
