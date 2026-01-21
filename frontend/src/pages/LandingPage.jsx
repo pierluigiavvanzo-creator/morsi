@@ -7,12 +7,11 @@ import { HowItWorksSection } from '../components/landing/HowItWorksSection';
 import { PricingSection } from '../components/landing/PricingSection';
 import { FAQSection } from '../components/landing/FAQSection';
 import { Footer } from '../components/landing/Footer';
-import { toast } from 'sonner';
-import { useLanguage } from '../context/LanguageContext';
+import { ComingSoonModal } from '../components/landing/ComingSoonModal';
+import { Toaster } from '../components/ui/sonner';
 
 const LandingPage = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const { language } = useLanguage();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const scrollToPricing = useCallback(() => {
     const pricingSection = document.getElementById('pricing');
@@ -22,48 +21,22 @@ const LandingPage = () => {
   }, []);
 
   const scrollToWhatsInside = useCallback(() => {
-    const whatsInsideSection = document.querySelector('section:nth-of-type(3)');
-    if (whatsInsideSection) {
-      whatsInsideSection.scrollIntoView({ behavior: 'smooth' });
+    const benefitsSection = document.querySelector('section:nth-of-type(2)');
+    if (benefitsSection) {
+      benefitsSection.scrollIntoView({ behavior: 'smooth' });
     }
   }, []);
 
-  const handleBuyClick = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      // Mock checkout - will be replaced with real Stripe integration
-      toast.info(
-        language === 'it' 
-          ? 'Reindirizzamento al pagamento...' 
-          : 'Redirecting to payment...'
-      );
-      
-      // Simulating API call delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // This will be replaced with actual Stripe checkout
-      toast.success(
-        language === 'it'
-          ? 'Integrazione Stripe pronta per il backend!'
-          : 'Stripe integration ready for backend!'
-      );
-    } catch (error) {
-      toast.error(
-        language === 'it'
-          ? 'Errore durante il checkout'
-          : 'Error during checkout'
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [language]);
+  const handleBuyClick = useCallback(() => {
+    setIsModalOpen(true);
+  }, []);
 
   return (
     <div className="min-h-screen">
       <Header onBuyClick={scrollToPricing} />
       <main>
         <HeroSection 
-          onBuyClick={scrollToPricing} 
+          onBuyClick={handleBuyClick} 
           onLearnMore={scrollToWhatsInside} 
         />
         <BenefitsSection />
@@ -71,11 +44,17 @@ const LandingPage = () => {
         <HowItWorksSection />
         <PricingSection 
           onBuyClick={handleBuyClick} 
-          isLoading={isLoading} 
+          isLoading={false} 
         />
         <FAQSection />
       </main>
       <Footer />
+      
+      {/* Coming Soon Modal */}
+      <ComingSoonModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+      />
     </div>
   );
 };
