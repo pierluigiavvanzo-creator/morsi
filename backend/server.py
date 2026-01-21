@@ -1,4 +1,6 @@
 from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -13,6 +15,9 @@ import re
 
 
 ROOT_DIR = Path(__file__).parent
+STATIC_DIR = ROOT_DIR / "static"
+PDF_DIR = STATIC_DIR / "pdfs"
+
 load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
@@ -22,6 +27,9 @@ db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
 app = FastAPI()
+
+# Mount static files
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
